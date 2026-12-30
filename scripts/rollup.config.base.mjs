@@ -12,8 +12,25 @@ import pkg from '../package.json' with { type: 'json' }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { name, version, author, dependencies, peerDependencies } = pkg
 const externalPackages = Object.keys({ ...dependencies, ...peerDependencies })
-const external = (id) => !id.endsWith('.css') && externalPackages.some((pkg) => id === pkg || id.startsWith(`${pkg}/`))
-const banner = `/*! ${name} v${version} | (c) ${new Date().getFullYear()} ${author} | MIT */`
+const external = (id) => !id.endsWith('.css') && externalPackages.some((dep) => id === dep || id.startsWith(`${dep}/`))
+
+function toPascalCaseGlobals(packages) {
+  return Object.fromEntries(
+    packages.map((dep) => {
+      const camel = dep.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
+      return [dep, camel.charAt(0).toUpperCase() + camel.slice(1)]
+    }),
+  )
+}
+
+const globals = toPascalCaseGlobals(externalPackages)
+const currentYear = new Date().getFullYear()
+const banner =
+  '/*!\n' +
+  ` * ${name} v${version}\n` +
+  ` * (c) ${currentYear - 1}-${currentYear} ${author}\n` +
+  ' * Released under the MIT License.\n' +
+  ' */'
 
 function createCssInjector(cssVariableName) {
   return `(function(){try{if(typeof document!=='undefined'){var e=document.createElement('style');e.setAttribute('data-nova-plus','');e.appendChild(document.createTextNode(${cssVariableName}));document.head.appendChild(e);}}catch(e){}})();`
@@ -34,6 +51,9 @@ export function createRollupConfig({
   const sharedOutput = {
     preserveModules: true,
     preserveModulesRoot: path.join(root, 'packages'),
+    exports: 'named',
+    globals,
+    assetFileNames: 'assets/[name].[ext]',
     sourcemap: true,
     banner,
     ...(isProd ? { compact: true, minifyInternalExports: true } : {}),
@@ -53,8 +73,7 @@ export function createRollupConfig({
         ...sharedOutput,
         dir: path.join(root, 'dist/lib'),
         format: 'cjs',
-        exports: 'named',
-        entryFileNames: createEntryFileNames('cjs'),
+        entryFileNames: createEntryFileNames('js'),
       },
     ],
     plugins: [
