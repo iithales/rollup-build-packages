@@ -4,5 +4,6 @@ __dist/
 coverage/
 .env.local
 .env.*.local
+examples/assets/visualizer.html
 .DS_Store
 

@@ -7,6 +7,7 @@ import replace from '@rollup/plugin-replace'
 import terser from '@rollup/plugin-terser'
 import typescript from '@rollup/plugin-typescript'
 import postcss from 'rollup-plugin-postcss'
+import { visualizer } from 'rollup-plugin-visualizer'
 import pkg from '../package.json' with { type: 'json' }
 import { dtsPlugin } from './build-dts.mjs'
 import { cleanOutputPlugin, resolveBuildPaths } from './env.mjs'
@@ -54,6 +55,7 @@ export function createRollupConfig({
   emitPackageFiles = mode === 'production',
   clean = mode === 'production',
   compress = mode === 'production' && process.env.COMPRESS !== 'false',
+  analyze = mode === 'production' && process.env.ANALYZE !== 'false',
 } = {}) {
   const isProd = mode === 'production'
   const { outputDir, esDir, libDir, declarationDir } = resolveBuildPaths()
@@ -77,6 +79,17 @@ export function createRollupConfig({
         dir: esDir,
         format: 'es',
         entryFileNames: createEntryFileNames('mjs'),
+        plugins: analyze
+          ? [
+              visualizer({
+                filename: path.join(root, 'examples/assets/visualizer.html'),
+                title: `${name} Bundle Visualizer`,
+                template: 'treemap',
+                gzipSize: true,
+                brotliSize: true,
+              }),
+            ]
+          : [],
       },
       {
         ...sharedOutput,
