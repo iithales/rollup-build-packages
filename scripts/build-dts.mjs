@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { resolveBuildPaths } from './env.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SIDE_EFFECT_STYLE_IMPORT_RE =
@@ -28,7 +29,7 @@ export function transformDeclarationContent(content, fileName, declarationRoot) 
 
 export function emitDeclarations({
   tsconfigPath = path.join(root, 'tsconfig.build.json'),
-  outDir,
+  outDir = resolveBuildPaths().declarationDir,
 } = {}) {
   const configFile = ts.readConfigFile(tsconfigPath, ts.sys.readFile)
   if (configFile.error) {

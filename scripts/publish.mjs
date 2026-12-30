@@ -2,13 +2,10 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+import { resolveBuildPaths } from './env.mjs'
 
 export function resolveOutputDir(env = process.env) {
-  const identify = env.BUILD_IDENTIFY ?? ''
-  const outputDir = env.BUILD_OUTPUT_DIR ?? 'dist'
-  return path.resolve(root, `${identify}${outputDir}`)
+  return resolveBuildPaths(env).outputDir
 }
 
 export function buildPublishArgs({ otp = process.env.NPM_OTP, extraArgs = [] } = {}) {

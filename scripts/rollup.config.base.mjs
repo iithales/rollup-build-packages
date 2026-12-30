@@ -9,6 +9,7 @@ import typescript from '@rollup/plugin-typescript'
 import postcss from 'rollup-plugin-postcss'
 import pkg from '../package.json' with { type: 'json' }
 import { dtsPlugin } from './build-dts.mjs'
+import { cleanOutputPlugin, resolveBuildPaths } from './env.mjs'
 import { generateBundlePlugin } from './package-bundle.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -50,8 +51,10 @@ export function createRollupConfig({
   extractCss = process.env.EXTRACT_CSS === 'true',
   emitDts = mode === 'production',
   emitPackageFiles = mode === 'production',
+  clean = mode === 'production',
 } = {}) {
   const isProd = mode === 'production'
+  const { outputDir, esDir, libDir, declarationDir } = resolveBuildPaths()
   const sharedOutput = {
     preserveModules: true,
     preserveModulesRoot: path.join(root, 'packages'),
@@ -69,18 +72,19 @@ export function createRollupConfig({
     output: [
       {
         ...sharedOutput,
-        dir: path.join(root, 'dist/es'),
+        dir: esDir,
         format: 'es',
         entryFileNames: createEntryFileNames('mjs'),
       },
       {
         ...sharedOutput,
-        dir: path.join(root, 'dist/lib'),
+        dir: libDir,
         format: 'cjs',
         entryFileNames: createEntryFileNames('js'),
       },
     ],
     plugins: [
+      ...(clean ? [cleanOutputPlugin({ outputDir })] : []),
       alias({ entries: [{ find: '@', replacement: path.join(root, 'packages') }] }),
       replace({ preventAssignment: true, values: { 'process.env.NODE_ENV': JSON.stringify(mode) } }),
       nodeResolve({ extensions: ['.mjs', '.js', '.json', '.ts'] }),
@@ -108,8 +112,8 @@ export function createRollupConfig({
             }),
           ]
         : []),
-      ...(emitDts ? [dtsPlugin()] : []),
-      ...(emitPackageFiles ? [generateBundlePlugin({ outputDir: path.join(root, 'dist') })] : []),
+      ...(emitDts ? [dtsPlugin({ outDir: declarationDir })] : []),
+      ...(emitPackageFiles ? [generateBundlePlugin({ outputDir })] : []),
     ],
   }
 }

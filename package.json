@@ -24,6 +24,7 @@
     "dist"
   ],
   "scripts": {
+    "clean": "node -e \"import('./scripts/env.mjs').then((m) => m.cleanOutputDir())\"",
     "build": "rollup -c scripts/rollup.config.prod.mjs",
     "build:types": "node scripts/build-dts.mjs",
     "build:all": "npm run build",

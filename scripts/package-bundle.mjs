@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveBuildPaths } from './env.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -8,7 +9,7 @@ function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'))
 }
 
-export function generatePackageJson(outputDir = path.join(root, 'dist')) {
+export function generatePackageJson(outputDir = resolveBuildPaths().outputDir) {
   const rootPkg = readJson(path.join(root, 'package.json'))
   const defaultPkg = readJson(path.join(root, 'scripts/defaultConfig/package.json'))
   const omittedFields = readJson(path.join(root, 'scripts/defaultConfig/unpkg.json'))
@@ -26,7 +27,7 @@ export function generatePackageJson(outputDir = path.join(root, 'dist')) {
   return targetPath
 }
 
-export function copyPackageDocs(outputDir = path.join(root, 'dist')) {
+export function copyPackageDocs(outputDir = resolveBuildPaths().outputDir) {
   fs.mkdirSync(outputDir, { recursive: true })
   const docs = ['README.md', 'LICENSE']
   const copied = []
@@ -43,7 +44,7 @@ export function copyPackageDocs(outputDir = path.join(root, 'dist')) {
   return copied
 }
 
-export function generateBundlePlugin({ outputDir = path.join(root, 'dist') } = {}) {
+export function generateBundlePlugin({ outputDir = resolveBuildPaths().outputDir } = {}) {
   return {
     name: 'rollup-generate-package-bundle',
     closeBundle() {
