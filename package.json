@@ -68,8 +68,11 @@
     "uuid": "^9.0.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.21",
+    "@babel/preset-typescript": "^7.29.17",
     "@element-plus/icons-vue": "^2.3.2",
     "@rollup/plugin-alias": "^5.1.1",
+    "@rollup/plugin-babel": "^6.1.0",
     "@rollup/plugin-commonjs": "^25.0.8",
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-replace": "^5.0.5",
@@ -80,6 +83,7 @@
     "@types/sortablejs": "^1.15.8",
     "@types/uuid": "^9.0.8",
     "@vitejs/plugin-vue": "^5.2.4",
+    "@vue/babel-plugin-jsx": "^1.5.0",
     "@vue/eslint-config-prettier": "^7.1.0",
     "@vue/eslint-config-typescript": "^11.0.3",
     "@vue/test-utils": "^2.6.0",
@@ -92,6 +96,7 @@
     "rollup-plugin-visualizer": "^7.3.0",
     "sass": "^1.77.8",
     "typescript": "~5.0.4",
+    "unplugin-vue": "^5.1.5",
     "vitest": "^2.1.9",
     "vue": "3.3.4",
     "vxe-table": "4.3.9"

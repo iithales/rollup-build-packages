@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import alias from '@rollup/plugin-alias'
+import { babel } from '@rollup/plugin-babel'
 import commonjs from '@rollup/plugin-commonjs'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import replace from '@rollup/plugin-replace'
@@ -10,6 +11,7 @@ import terser from '@rollup/plugin-terser'
 import typescript from '@rollup/plugin-typescript'
 import postcss from 'rollup-plugin-postcss'
 import { visualizer } from 'rollup-plugin-visualizer'
+import vue from 'unplugin-vue/rollup'
 import { dtsPlugin } from './build-dts.mjs'
 import { cleanOutputPlugin, resolveBuildPaths } from './env.mjs'
 import { generateBundlePlugin } from './package-bundle.mjs'
@@ -51,6 +53,7 @@ function createEntryFileNames(ext) {
 }
 
 export function createRollupConfig({
+  input = path.join(root, 'packages/index.ts'),
   mode = process.env.NODE_ENV ?? 'production',
   extractCss = process.env.EXTRACT_CSS === 'true',
   emitDts = mode === 'production',
@@ -73,7 +76,7 @@ export function createRollupConfig({
   }
 
   return {
-    input: path.join(root, 'packages/index.ts'),
+    input,
     external,
     output: [
       {
@@ -104,7 +107,8 @@ export function createRollupConfig({
       ...(clean ? [cleanOutputPlugin({ outputDir })] : []),
       alias({ entries: [{ find: '@', replacement: path.join(root, 'packages') }] }),
       replace({ preventAssignment: true, values: { 'process.env.NODE_ENV': JSON.stringify(mode) } }),
-      nodeResolve({ extensions: ['.mjs', '.js', '.json', '.ts'] }),
+      vue({ isProduction: isProd }),
+      nodeResolve({ extensions: ['.mjs', '.js', '.json', '.ts', '.tsx', '.jsx', '.vue'] }),
       commonjs(),
       postcss({
         extensions: ['.css', '.scss', '.sass'],
@@ -115,6 +119,13 @@ export function createRollupConfig({
         use: [['sass', { silenceDeprecations: ['legacy-js-api'] }]],
       }),
       typescript({ tsconfig: path.join(root, 'tsconfig.rollup.json') }),
+      babel({
+        babelHelpers: 'bundled',
+        extensions: ['.js', '.jsx', '.ts', '.tsx', '.vue'],
+        include: [/\.[jt]sx$/, /\.vue\?vue&type=script.*lang\.[jt]sx?$/],
+        presets: [['@babel/preset-typescript', { isTSX: true, allExtensions: true }]],
+        plugins: ['@vue/babel-plugin-jsx'],
+      }),
       ...(isProd
         ? [
             terser({
