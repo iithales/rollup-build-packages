@@ -8,6 +8,7 @@ import terser from '@rollup/plugin-terser'
 import typescript from '@rollup/plugin-typescript'
 import postcss from 'rollup-plugin-postcss'
 import pkg from '../package.json' with { type: 'json' }
+import { dtsPlugin } from './build-dts.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { name, version, author, dependencies, peerDependencies } = pkg
@@ -46,6 +47,7 @@ function createEntryFileNames(ext) {
 export function createRollupConfig({
   mode = process.env.NODE_ENV ?? 'production',
   extractCss = process.env.EXTRACT_CSS === 'true',
+  emitDts = mode === 'production',
 } = {}) {
   const isProd = mode === 'production'
   const sharedOutput = {
@@ -104,6 +106,7 @@ export function createRollupConfig({
             }),
           ]
         : []),
+      ...(emitDts ? [dtsPlugin()] : []),
     ],
   }
 }

@@ -25,8 +25,8 @@
   ],
   "scripts": {
     "build": "rollup -c scripts/rollup.config.prod.mjs",
-    "build:types": "tsc -p tsconfig.build.json",
-    "build:all": "npm run build && npm run build:types",
+    "build:types": "node scripts/build-dts.mjs",
+    "build:all": "npm run build",
     "start": "rollup -cw scripts/rollup.config.dev.mjs",
     "test": "node --test"
   },
