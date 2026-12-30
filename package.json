@@ -28,7 +28,16 @@
     "build:types": "node scripts/build-dts.mjs",
     "build:all": "npm run build",
     "start": "rollup -cw scripts/rollup.config.dev.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "major": "npm version major -m 'build: update major'",
+    "minor": "npm version minor -m 'build: update minor'",
+    "patch": "npm version patch -m 'build: update patch'",
+    "pub:node": "node scripts/publish.mjs",
+    "pub": "npm run build && npm run pub:node",
+    "pub:major": "npm run major && npm run build && npm run pub:node",
+    "pub:minor": "npm run minor && npm run build && npm run pub:node",
+    "pub:patch": "npm run patch && npm run build && npm run pub:node",
+    "unpub": "node scripts/unpublish.mjs"
   },
   "keywords": [
     "vue",
