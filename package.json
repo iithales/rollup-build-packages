@@ -25,7 +25,9 @@
   ],
   "scripts": {
     "clean": "node -e \"import('./scripts/env.mjs').then((m) => m.cleanOutputDir())\"",
-    "build": "rollup -c scripts/rollup.config.prod.mjs",
+    "build:rollup": "rollup -c scripts/rollup.config.prod.mjs",
+    "figlet": "node scripts/figlet.mjs",
+    "build": "npm run build:rollup && npm run figlet -- true",
     "build:analyze": "ANALYZE=true npm run build",
     "build:types": "node scripts/build-dts.mjs",
     "build:all": "npm run build",
@@ -43,10 +45,10 @@
     "minor": "npm version minor -m 'build: update minor'",
     "patch": "npm version patch -m 'build: update patch'",
     "pub:node": "node scripts/publish.mjs",
-    "pub": "npm run build && npm run pub:node",
-    "pub:major": "npm run major && npm run build && npm run pub:node",
-    "pub:minor": "npm run minor && npm run build && npm run pub:node",
-    "pub:patch": "npm run patch && npm run build && npm run pub:node",
+    "pub": "npm run build:rollup && npm run pub:node && npm run figlet",
+    "pub:major": "npm run major && npm run build:rollup && npm run pub:node && npm run figlet",
+    "pub:minor": "npm run minor && npm run build:rollup && npm run pub:node && npm run figlet",
+    "pub:patch": "npm run patch && npm run build:rollup && npm run pub:node && npm run figlet",
     "unpub": "node scripts/unpublish.mjs"
   },
   "keywords": [
@@ -90,6 +92,7 @@
     "element-plus": "^2.3.8",
     "eslint": "^8.57.1",
     "eslint-plugin-vue": "^9.33.0",
+    "figlet": "^1.13.3",
     "prettier": "^2.8.8",
     "rollup": "^4.19.1",
     "rollup-plugin-postcss": "^4.0.2",
