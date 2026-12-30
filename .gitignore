@@ -5,5 +5,6 @@ coverage/
 .env.local
 .env.*.local
 examples/assets/visualizer.html
+*.tsbuildinfo
 .DS_Store
 
