@@ -11,6 +11,7 @@ import pkg from '../package.json' with { type: 'json' }
 import { dtsPlugin } from './build-dts.mjs'
 import { cleanOutputPlugin, resolveBuildPaths } from './env.mjs'
 import { generateBundlePlugin } from './package-bundle.mjs'
+import { brotliCompressionPlugin } from './rollup-plugin-brotli.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { name, version, author, dependencies, peerDependencies } = pkg
@@ -52,6 +53,7 @@ export function createRollupConfig({
   emitDts = mode === 'production',
   emitPackageFiles = mode === 'production',
   clean = mode === 'production',
+  compress = mode === 'production' && process.env.COMPRESS !== 'false',
 } = {}) {
   const isProd = mode === 'production'
   const { outputDir, esDir, libDir, declarationDir } = resolveBuildPaths()
@@ -112,6 +114,7 @@ export function createRollupConfig({
             }),
           ]
         : []),
+      ...(compress ? [brotliCompressionPlugin()] : []),
       ...(emitDts ? [dtsPlugin({ outDir: declarationDir })] : []),
       ...(emitPackageFiles ? [generateBundlePlugin({ outputDir })] : []),
     ],
