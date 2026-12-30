@@ -1,16 +1,10 @@
 {
+  "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "target": "ES2018",
-    "module": "ESNext",
-    "moduleResolution": "Node",
-    "strict": false,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "declaration": false,
-    "baseUrl": ".",
-    "paths": { "@/*": ["packages/*"] }
+    "composite": false,
+    "noEmit": false,
+    "declaration": false
   },
   "include": ["packages/**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "__dist", "node_modules"]
 }

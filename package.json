@@ -29,6 +29,7 @@
     "build:types": "node scripts/build-dts.mjs",
     "build:all": "npm run build",
     "start": "rollup -cw scripts/rollup.config.dev.mjs",
+    "type-check": "tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "major": "npm version major -m 'build: update major'",
