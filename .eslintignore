@@ -1,0 +1,5 @@
+dist/
+__dist/
+node_modules/
+coverage/
+examples/assets/visualizer.html

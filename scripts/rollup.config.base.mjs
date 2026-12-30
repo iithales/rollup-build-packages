@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import alias from '@rollup/plugin-alias'
@@ -8,13 +9,13 @@ import terser from '@rollup/plugin-terser'
 import typescript from '@rollup/plugin-typescript'
 import postcss from 'rollup-plugin-postcss'
 import { visualizer } from 'rollup-plugin-visualizer'
-import pkg from '../package.json' with { type: 'json' }
 import { dtsPlugin } from './build-dts.mjs'
 import { cleanOutputPlugin, resolveBuildPaths } from './env.mjs'
 import { generateBundlePlugin } from './package-bundle.mjs'
 import { brotliCompressionPlugin } from './rollup-plugin-brotli.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const { name, version, author, dependencies, peerDependencies } = pkg
 const externalPackages = Object.keys({ ...dependencies, ...peerDependencies })
 const external = (id) => !id.endsWith('.css') && externalPackages.some((dep) => id === dep || id.startsWith(`${dep}/`))

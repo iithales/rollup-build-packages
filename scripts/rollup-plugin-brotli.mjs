@@ -29,7 +29,7 @@ export function brotliCompressionPlugin({
 
       const targets = Object.keys(bundle).filter((fileName) => shouldCompress(fileName, exclude))
       await Promise.all(
-        targets.map(async (fileName) => {
+        targets.map(async(fileName) => {
           const fullPath = path.join(baseDir, fileName)
           const content = await fs.readFile(fullPath)
           const compressed = await brotliCompressAsync(content, {
