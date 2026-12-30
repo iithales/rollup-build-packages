@@ -33,6 +33,7 @@
     "type-check": "tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:dist": "node scripts/verify-dist.mjs",
     "major": "npm version major -m 'build: update major'",
     "minor": "npm version minor -m 'build: update minor'",
     "patch": "npm version patch -m 'build: update patch'",
