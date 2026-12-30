@@ -1,11 +1,7 @@
-import { webcrypto } from 'node:crypto'
+import './polyfill-crypto.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-if (!globalThis.crypto) {
-  globalThis.crypto = webcrypto
-}
 import alias from '@rollup/plugin-alias'
 import commonjs from '@rollup/plugin-commonjs'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
