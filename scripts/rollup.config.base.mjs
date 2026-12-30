@@ -15,7 +15,21 @@ const externalPackages = Object.keys({ ...dependencies, ...peerDependencies })
 const external = (id) => !id.endsWith('.css') && externalPackages.some((pkg) => id === pkg || id.startsWith(`${pkg}/`))
 const banner = `/*! ${name} v${version} | (c) ${new Date().getFullYear()} ${author} | MIT */`
 
-export function createRollupConfig({ mode = process.env.NODE_ENV ?? 'production' } = {}) {
+function createCssInjector(cssVariableName) {
+  return `(function(){try{if(typeof document!=='undefined'){var e=document.createElement('style');e.setAttribute('data-nova-plus','');e.appendChild(document.createTextNode(${cssVariableName}));document.head.appendChild(e);}}catch(e){}})();`
+}
+
+function createEntryFileNames(ext) {
+  return (chunkInfo) => {
+    const normalizedName = chunkInfo.name.replace(/(^|\/)node_modules\//g, '$1_vendor/')
+    return `${normalizedName}.${ext}`
+  }
+}
+
+export function createRollupConfig({
+  mode = process.env.NODE_ENV ?? 'production',
+  extractCss = process.env.EXTRACT_CSS === 'true',
+} = {}) {
   const isProd = mode === 'production'
   const sharedOutput = {
     preserveModules: true,
@@ -33,14 +47,14 @@ export function createRollupConfig({ mode = process.env.NODE_ENV ?? 'production'
         ...sharedOutput,
         dir: path.join(root, 'dist/es'),
         format: 'es',
-        entryFileNames: '[name].mjs',
+        entryFileNames: createEntryFileNames('mjs'),
       },
       {
         ...sharedOutput,
         dir: path.join(root, 'dist/lib'),
         format: 'cjs',
         exports: 'named',
-        entryFileNames: '[name].cjs',
+        entryFileNames: createEntryFileNames('cjs'),
       },
     ],
     plugins: [
@@ -48,7 +62,14 @@ export function createRollupConfig({ mode = process.env.NODE_ENV ?? 'production'
       replace({ preventAssignment: true, values: { 'process.env.NODE_ENV': JSON.stringify(mode) } }),
       nodeResolve({ extensions: ['.mjs', '.js', '.json', '.ts'] }),
       commonjs(),
-      postcss({ extensions: ['.css', '.scss', '.sass'], extract: 'style.css', minimize: false, config: false, use: ['sass'] }),
+      postcss({
+        extensions: ['.css', '.scss', '.sass'],
+        extract: extractCss ? 'style.css' : false,
+        inject: extractCss ? false : createCssInjector,
+        minimize: isProd,
+        config: false,
+        use: [['sass', { silenceDeprecations: ['legacy-js-api'] }]],
+      }),
       typescript({ tsconfig: path.join(root, 'tsconfig.rollup.json') }),
       ...(isProd
         ? [
