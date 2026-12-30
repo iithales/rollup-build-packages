@@ -1,27 +1,41 @@
 {
-  "homepage": "",
   "private": false,
+  "homepage": "https://github.com/iithales/rollup-build-packages#readme",
   "bugs": {
-    "url": ""
+    "url": "https://github.com/iithales/rollup-build-packages/issues"
   },
   "license": "MIT",
-  "module": "index.js",
   "repository": {
-    "type": "",
-    "url": ""
+    "type": "git",
+    "url": "git+https://github.com/iithales/rollup-build-packages.git"
   },
   "publishConfig": {
     "access": "public"
   },
-  "peerDependencies": {
-    "vue": "^3.3.4"
-  },
+  "files": [
+    "es",
+    "lib",
+    "components",
+    "utils",
+    "*.d.ts",
+    "*.d.ts.map",
+    "README.md"
+  ],
+  "main": "./lib/index.js",
+  "module": "./es/index.mjs",
+  "types": "./index.d.ts",
   "exports": {
     ".": {
-      "require": "./cjs/index.js",
-      "import": "./esm/index.js",
-      "umd": "./umd/index.js"
-    }
+      "types": "./index.d.ts",
+      "import": "./es/index.mjs",
+      "require": "./lib/index.js"
+    },
+    "./es": "./es/index.mjs",
+    "./lib": "./lib/index.js",
+    "./es/*.mjs": "./es/*.mjs",
+    "./es/*": "./es/*.mjs",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
+    "./*": "./*"
   }
 }
-  
